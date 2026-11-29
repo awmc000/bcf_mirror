@@ -1,13 +1,21 @@
+"""
+app.py
+
+entry point to BC Ferries mirror app
+"""
+import requests
+import json
 from flask import Flask
 
 app = Flask(__name__)
 
-routes = [
-    ('DUK', 'TSA'),
-    ('TSA', 'DUK'),
-    ('NAN', 'HSB'),
-    ('HSB', 'NAN')
-]
+routes = []
+
+sched = json.loads(requests.get("https://bcferriesapi.ca/v2/capacity").content)['routes']
+for i in range(len(sched)):
+    origin = sched[i]['routeCode'][0:3]
+    dest = sched[i]['routeCode'][3:]
+    routes.append((origin, dest))
 
 @app.route("/")
 def homepage():
@@ -30,8 +38,24 @@ def homepage():
 
 @app.route("/<origin>/<dest>")
 def timetable(origin, dest):
+    def generate_rows():
+        route_code = origin + dest
+        route = []
+        for r in sched:
+            if r['routeCode']:
+                route = r
+                break
+        data_rows = []
+        for sailing in route['sailings']:
+            row = f'''<tr><td>{sailing['serviceDate']}</td><td>{sailing['scheduledTime']}</td></tr>'''
+            data_rows.append(row)
+        return '\n'.join(data_rows)
     return f'''
-        todo: {origin} -> {dest} timetable
+        <h2>{origin} TO {dest}</h2>
+        <table>
+            {generate_rows()}
+        </table>
+        <hr>
         <a href="/">go back</a>
     '''
 
