@@ -42,20 +42,24 @@ def timetable(origin, dest):
         route_code = origin + dest
         route = []
         for r in sched:
-            if r['routeCode']:
+            if r['routeCode'] == route_code:
                 route = r
+                cams = route['terminal']['webcams']
+                pics = '<br>'.join(['<img src="' + c['imageURL'] + '"/>' for c in cams])
                 break
         data_rows = []
         for sailing in route['sailings']:
             row = f'''<tr><td>{sailing['serviceDate']}</td><td>{sailing['scheduledTime']}</td></tr>'''
             data_rows.append(row)
-        return '\n'.join(data_rows)
+        return '\n'.join(data_rows), pics
+    rows, pics = generate_rows()
     return f'''
         <h2>{origin} TO {dest}</h2>
         <table>
-            {generate_rows()}
+            {rows}
         </table>
         <hr>
-        <a href="/">go back</a>
+        <a href="/">go back</a><hr>
+        {pics}
     '''
 
