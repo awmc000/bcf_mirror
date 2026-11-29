@@ -4,7 +4,7 @@ Plain HTML table mirror of BC Ferries schedules, for quicker navigation by frequ
 
 ## Stack
 
-- Backend: Django
+- Backend: Flask
 - Data source: Uses Samuel Pratt's API, falls back to scraping BCF
 - Database: SQLite or Postgres
 - Frontend: HTML and light CSS only
